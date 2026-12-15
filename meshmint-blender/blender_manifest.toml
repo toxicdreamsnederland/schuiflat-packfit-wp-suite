@@ -1,0 +1,9 @@
+schema_version = "1.0.0"
+id = "meshmint_preflight"
+version = "1.0.0"
+name = "MeshMint — Non-Destructive Mesh Preflight & Game-Engine Exporter"
+tagline = "1-click mesh hygiene audit, auto-fix (scale, normals, ngons, loose verts) & UE5/Unity/Godot GLTF/FBX export"
+maintainer = "MeshMint Tools"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
