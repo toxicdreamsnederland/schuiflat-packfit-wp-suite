@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bruglat 2027 — Feestdagen, Brugdagen &amp; Brückentage Planner + iCal Export (NL · DE · BE)</title>
+<style>
+  :root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#475569;--brand:#4f46e5;--line:#e2e8f0}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#1e1b4b;color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .wrap{max-width:1050px;margin:24px auto;padding:0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .btn{cursor:pointer;border:0;border-radius:8px;padding:9px 15px;font-weight:700;font-size:13px;background:var(--brand);color:#fff}
+  select{padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1;font:inherit;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px} th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:#f8fafc;color:var(--muted)}
+  .tag{background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:99px;font-weight:700;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:21px;font-weight:800">Brug<span style="color:#a5b4fc">lat</span> 2027 <small style="font-weight:400;opacity:.8">NL · DE · BE Feestdagen, Brugdagen &amp; HR JSON/iCal</small></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select id="cc"><option value="NL">Nederland (NL)</option><option value="DE">Deutschland (DE)</option><option value="BE">België / Belgique (BE)</option></select>
+    <button class="btn" id="btnIcs">Download 2027 .ICS (Google/Outlook)</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2 style="margin-top:0">Slimste Brugdagen / Brückentage 2027 (1 verlofdag = 4 dagen vrij!)</h2>
+    <table><thead><tr><th>Feestdag</th><th>Datum</th><th>Neem Vrij Op</th><th>Kosten</th><th>Resultaat</th></tr></thead><tbody id="brBody"></tbody></table>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Alle Officiële Feestdagen 2027</h2>
+    <table><thead><tr><th>Datum</th><th>Dag</th><th>Feestdag</th></tr></thead><tbody id="holBody"></tbody></table>
+  </div>
+</div>
+<script type="module">
+import { HOLIDAYS_2027, findBridgeDays, buildIcal } from './engine.js';
+const DAYS=['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'];
+const el=id=>document.getElementById(id);
+function render(){
+  const cc=el('cc').value;
+  const br=findBridgeDays(cc);
+  el('brBody').innerHTML=br.map(b=>`<tr><td><b>${b.holiday}</b></td><td>${b.holidayDate}</td><td><span class="tag">${b.takeOffDate}</span></td><td>${b.leaveDays} dag</td><td><b>${b.totalDaysOff} dagen aaneengesloten (${b.ratio})</b></td></tr>`).join('') || '<tr><td colspan="5">Geen klassieke do/di brugdagen.</td></tr>';
+  el('holBody').innerHTML=(HOLIDAYS_2027[cc]||[]).map(h=>{
+    const d=new Date(h.date+'T00:00:00Z');
+    return `<tr><td>${h.date}</td><td>${DAYS[d.getUTCDay()]}</td><td><b>${h.name}</b></td></tr>`;
+  }).join('');
+}
+el('cc').onchange=render;
+el('btnIcs').onclick=()=>{
+  const cc=el('cc').value;
+  const b=new Blob([buildIcal(cc)],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`Bruglat_${cc}_2027.ics`; a.click();
+};
+render();
+</script>
+</body>
+</html>
